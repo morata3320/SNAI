@@ -85,12 +85,9 @@ function normalizarSesion(raw: unknown, login: string): LoginResponse {
   const listaIds = Array.isArray(merged.roles_ids) ? merged.roles_ids : []
   const codigoPerfil = perfil.rol_codigo ?? perfil.codigo ?? payload.rol_codigo ?? merged.rol_codigo
   const perfilId = Number(perfil.prfl_id ?? perfil.id ?? payload.prfl_id ?? merged.prfl_id)
-  const esAdminSeleccionado = login.trim().toLowerCase() === 'admin' && perfilId === 1
   const rolDelPerfil = typeof perfilRaw === 'string' ? idDeRol(perfilRaw) : idDeRol(codigoPerfil)
   const roleId = rolDelPerfil
-    // Compatibilidad temporal confirmada por backend: prfl_id=1 es ADM.
-    // Se prioriza sobre claims genéricos, exclusivamente para la cuenta admin.
-    ?? (esAdminSeleccionado ? 3 : undefined)
+    ?? idDeRol(merged.rol_codigo)
     ?? idDeRol(merged.tppr_id ?? merged.tpprId ?? merged.rol_id ?? merged.role_id)
     ?? idDeRol(merged.rol ?? merged.role)
     ?? idDeRol(listaIds[0]) ?? idDeRol(listaRoles[0])
@@ -120,9 +117,9 @@ function normalizarSesion(raw: unknown, login: string): LoginResponse {
 function payloadLogin(login: string, password: string): Dict {
   const loginNormalizado = login.trim()
   const payload: Dict = { login: loginNormalizado, password }
-  // Ajuste temporal y acotado al backend real. No altera JWT ni permisos:
-  // solicita el perfil ADM que el servidor ya autorizó para esta cuenta.
-  if (!USE_MOCK && loginNormalizado.toLowerCase() === 'admin') payload.prfl_id = 1
+  // No forzar prfl_id: el backend selecciona el primer perfil activo asignado
+  // a cada cuenta si se omite el campo. Esto admite ADM, SADM y otros perfiles
+  // y evita los 403 tras cambios de asignación o migraciones de seguridad.
   return payload
 }
 
