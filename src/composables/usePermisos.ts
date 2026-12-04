@@ -74,7 +74,13 @@ export function permisosVigentes(tppr: number | undefined | null): RolePermissio
 export function usePermisos() {
   const { user } = useAuth()
 
-  const tppr = computed(() => (user.value?.['tppr_id'] as number) ?? ROL_USUARIO)
+  // En producción el rol de interfaz procede del perfil activo de /auth/me.
+  // Solo el mock conserva la antigua correspondencia por `tppr_id`.
+  const tppr = computed(() => {
+    const activo = Number(user.value?.['ui_role_id'])
+    if (Number.isInteger(activo) && activo > 0) return activo
+    return USE_MOCK ? (user.value?.['tppr_id'] as number ?? ROL_USUARIO) : ROL_USUARIO
+  })
   const permisos = computed<RolePermissions>(() => permisosVigentes(tppr.value))
 
   function puede(module: ModuleId, action: Action): boolean {
