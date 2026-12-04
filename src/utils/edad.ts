@@ -13,15 +13,21 @@ export function calcularEdadExacta(fechaNacimiento: string, referencia = new Dat
   const nacimiento = fechaLocal(fechaNacimiento)
   if (!nacimiento || nacimiento > referencia) return null
   const hoy = new Date(referencia.getFullYear(), referencia.getMonth(), referencia.getDate())
-  let anios = hoy.getFullYear() - nacimiento.getFullYear()
-  let meses = hoy.getMonth() - nacimiento.getMonth()
-  let dias = hoy.getDate() - nacimiento.getDate()
-  if (dias < 0) {
-    const diasMesAnterior = new Date(hoy.getFullYear(), hoy.getMonth(), 0).getDate()
-    dias += diasMesAnterior
-    meses--
+  // Calcula aniversarios por calendario, evitando días negativos al cruzar
+  // meses cortos (p. ej. un nacimiento el 31 de enero y referencia el 1 de marzo).
+  function sumarMeses(mesesTotales: number): Date {
+    const base = new Date(nacimiento.getFullYear(), nacimiento.getMonth() + mesesTotales, 1)
+    const ultimoDia = new Date(base.getFullYear(), base.getMonth() + 1, 0).getDate()
+    return new Date(base.getFullYear(), base.getMonth(), Math.min(nacimiento.getDate(), ultimoDia))
   }
-  if (meses < 0) { meses += 12; anios-- }
+  let anios = hoy.getFullYear() - nacimiento.getFullYear()
+  if (sumarMeses(anios * 12) > hoy) anios--
+  let meses = 0
+  while (meses < 11 && sumarMeses(anios * 12 + meses + 1) <= hoy) meses++
+  const aniversario = sumarMeses(anios * 12 + meses)
+  const inicioUTC = Date.UTC(aniversario.getFullYear(), aniversario.getMonth(), aniversario.getDate())
+  const finalUTC = Date.UTC(hoy.getFullYear(), hoy.getMonth(), hoy.getDate())
+  const dias = Math.floor((finalUTC - inicioUTC) / 86_400_000)
   return { anios, meses, dias }
 }
 
