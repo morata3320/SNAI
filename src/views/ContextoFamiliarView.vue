@@ -11,7 +11,7 @@ const pestana = ref<'intervenciones' | 'fichas'>('intervenciones')
     <p class="hero-eyebrow">Eje familiar</p>
     <div class="hero-row">
       <div>
-        <h1>Contexto familiar</h1>
+        <h1>Vínculo familiar</h1>
         <p>Intervenciones y ficha sociofamiliar. Información confidencial del eje familiar.</p>
       </div>
     </div>

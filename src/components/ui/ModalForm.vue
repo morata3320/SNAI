@@ -10,6 +10,7 @@ const props = withDefaults(defineProps<{
   saveLabel?: string
   saving?: boolean
   saveDisabled?: boolean
+  showSave?: boolean
   variant?: 'primary' | 'danger'
 }>(), {
   eyebrow: '',
@@ -17,6 +18,7 @@ const props = withDefaults(defineProps<{
   saveLabel: 'Guardar',
   saving: false,
   saveDisabled: false,
+  showSave: true,
   variant: 'primary',
 })
 
@@ -114,6 +116,7 @@ onUnmounted(() => {
             <X :size="15" /> Cancelar
           </button>
           <button
+            v-if="showSave"
             class="btn"
             :class="variant === 'danger' ? 'btn-danger-solid' : 'btn-primary'"
             type="button"

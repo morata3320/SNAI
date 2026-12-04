@@ -87,7 +87,7 @@ async function cargarCatalogosInstitucionales(): Promise<void> {
   }
 }
 
-const rol = computed(() => roleKey((user.value?.['tppr_id'] as number | undefined) ?? null))
+const rol = computed(() => roleKey((user.value?.['ui_role_id'] as number | undefined) ?? null))
 const puedeVerExpedientes = computed(() => visible('expedientes'))
 
 async function cargarPanel() {
