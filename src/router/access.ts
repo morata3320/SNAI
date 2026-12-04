@@ -58,12 +58,12 @@ export const ROLE_KEY: Record<number, RoleKey> = {
 
 export const ROLE_LABEL: Record<number, string> = {
   1: 'Trabajador Social',
-  2: 'Coordinador de área',
-  3: 'Administrador',
-  4: 'Superadministrador',
+  2: 'Líder UZDI',
+  3: 'Administrador Dirección Nacional',
+  4: 'Superadministrador TICs',
   5: 'Usuario',
   6: 'Psicólogo',
-  7: 'Educador',
+  7: 'Talleres',
   8: 'Jurídico',
 }
 
@@ -124,8 +124,8 @@ export const MODULE_ACCESS: Record<ModuleId, Partial<Record<RoleKey, Action[]>>>
   bitacora: { superadmin: V },
 }
 
-export function roleKey(tppr: number | undefined | null): RoleKey {
-  return ROLE_KEY[tppr ?? ROL_USUARIO] ?? 'usuario'
+export function roleKey(roleId: number | undefined | null): RoleKey {
+  return ROLE_KEY[roleId ?? ROL_USUARIO] ?? 'usuario'
 }
 
 /** Matriz por defecto del rol, derivada de MODULE_ACCESS. */
