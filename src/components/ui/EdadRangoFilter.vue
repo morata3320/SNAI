@@ -1,7 +1,9 @@
 <script setup lang="ts">
 const model = defineModel<{ exacta: number | null; minima: number | null; maxima: number | null }>({ required: true })
 function numero(value: Event): number | null {
-  const n = Number((value.target as HTMLInputElement).value)
+  const texto = (value.target as HTMLInputElement).value.trim()
+  if (!texto) return null
+  const n = Number(texto)
   return Number.isInteger(n) && n >= 0 ? n : null
 }
 </script>
