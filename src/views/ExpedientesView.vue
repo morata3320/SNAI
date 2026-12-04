@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
-import { FolderPlus, Pencil, Lock, Save, X as XIcon } from '@lucide/vue'
+import { FolderPlus, Pencil, Eye, Lock, Save, X as XIcon } from '@lucide/vue'
+import AdolescenteAutocomplete from '../components/ui/AdolescenteAutocomplete.vue'
 import { expedienteService, type ExpedientePayload } from '../services/expediente.service'
 import { adolescenteService } from '../services/adolescente.service'
 import { useCatalogos } from '../composables/useCatalogos'
 import { usePermisos } from '../composables/usePermisos'
 import { useToast } from '../composables/useToast'
 
-type ModalMode = 'new' | 'edit' | 'delete' | null
+type ModalMode = 'new' | 'edit' | 'delete' | 'view' | null
 
 const { uzdis, infracciones, cargarCatalogos } = useCatalogos()
 const { puede } = usePermisos()
@@ -15,6 +16,7 @@ const toast = useToast()
 
 const puedeCrear = computed(() => puede('expedientes', 'create'))
 const puedeEditar = computed(() => puede('expedientes', 'edit'))
+const puedeVer = computed(() => puede('expedientes', 'view'))
 
 const modal = ref<ModalMode>(null)
 const selectedId = ref<number>(0)
@@ -100,6 +102,8 @@ function openEdit(id: number) {
   selectedId.value = id
   modal.value = 'edit'
 }
+function seleccionarAdolescente(item: { id: number }) { form.adlc_id = item.id }
+function openView(id: number) { selectedId.value = id; modal.value = 'view' }
 function openCerrar(id: number) {
   selectedId.value = id
   modal.value = 'delete'
@@ -212,6 +216,7 @@ const selectedRow = () => rows.value.find(r => r.id === selectedId.value)
           </td>
           <td class="td-actions">
             <div class="row">
+              <button v-if="puedeVer" class="ico-btn" type="button" title="Ver expediente" aria-label="Ver expediente" @click="openView(e.id)"><Eye :size="16" /></button>
               <button v-if="puedeEditar && !['Concluido', 'Archivado'].includes(e.estado)" class="ico-btn" type="button" title="Editar" @click="openEdit(e.id)">
                 <Pencil :size="16" />
               </button>
@@ -283,10 +288,13 @@ const selectedRow = () => rows.value.find(r => r.id === selectedId.value)
           <div class="frow c2">
             <div class="f">
               <div class="f-label">Adolescente <span class="req">*</span></div>
-              <select class="f-ctl" v-model="form.adlc_id">
-                <option :value="0">Seleccione un adolescente…</option>
-                <option v-for="a in adolescentes" :key="a.id" :value="a.id">{{ a.nombre }} ({{ a.ced }})</option>
-              </select>
+              <AdolescenteAutocomplete
+                :registros="adolescentes.map(a => ({ id: a.id, nombre: a.nombre, ced: a.ced, detalle: a.canton }))"
+                @seleccionar="seleccionarAdolescente"
+              />
+              <p v-if="form.adlc_id" style="font-size:12px;color:var(--color-text-secondary);margin:6px 0 0;">
+                Seleccionado: {{ adolescentes.find(a => a.id === form.adlc_id)?.nombre ?? ('ID #' + form.adlc_id) }}
+              </p>
             </div>
             <div class="f">
               <div class="f-label">Estado <span class="req">*</span></div>
@@ -325,6 +333,29 @@ const selectedRow = () => rows.value.find(r => r.id === selectedId.value)
     </div>
   </div>
 
+
+  <!-- Consulta independiente de edición (solo lectura). -->
+  <div v-if="modal === 'view' && selectedRow()" class="backdrop">
+    <div class="modal md">
+      <div class="modal-head">
+        <div><p class="eyebrow">Consulta · Expedientes</p><h3>Detalle del expediente</h3></div>
+        <button class="x" type="button" aria-label="Cerrar detalle" @click="modal = null"><XIcon :size="18" /></button>
+      </div>
+      <div class="modal-body">
+        <dl class="detalle-lectura">
+          <dt>N.º de causa</dt><dd>{{ selectedRow()!.causa }}</dd>
+          <dt>Adolescente</dt><dd>{{ selectedRow()!.adol }}</dd>
+          <dt>Infracción</dt><dd>{{ selectedRow()!.infraccion }}</dd>
+          <dt>UZDI</dt><dd>{{ selectedRow()!.uzdi }}</dd>
+          <dt>Estado</dt><dd>{{ selectedRow()!.estado }}</dd>
+        </dl>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" type="button" @click="modal = null">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal cerrar expediente -->
   <div v-if="modal === 'delete'" class="backdrop">
     <div class="modal sm">
@@ -356,3 +387,9 @@ const selectedRow = () => rows.value.find(r => r.id === selectedId.value)
     </div>
   </div>
 </template>
+
+<style scoped>
+.detalle-lectura{display:grid;grid-template-columns:150px 1fr;gap:10px 16px;margin:0}
+.detalle-lectura dt{font-weight:600;color:var(--color-text-secondary)}
+.detalle-lectura dd{margin:0;color:var(--color-text-primary)}
+</style>
