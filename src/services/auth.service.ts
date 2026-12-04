@@ -126,30 +126,37 @@ function payloadLogin(login: string, password: string): Dict {
   return payload
 }
 
+
+/** La respuesta de /auth/me define el perfil efectivo y las acciones del token nuevo. */
+async function completarSesionDesdeBackend(sesion: LoginResponse): Promise<LoginResponse> {
+  const { data: me } = await api.get<unknown>(ENDPOINTS.auth.me, {
+    headers: { Authorization: `Bearer ${sesion.token}` },
+  })
+  const actual = comoObjeto(me)
+  const perfil = comoObjeto(actual.perfil)
+  const usuario = sinSecretos(comoObjeto(actual.user))
+  const codigo = perfil.codigo ?? perfil.rol_codigo
+  const rol = idDeRol(codigo)
+  sesion.user = {
+    ...sesion.user,
+    ...usuario,
+    prfl_id: Number(perfil.id ?? sesion.user.prfl_id),
+    rol_codigo: typeof codigo === 'string' ? codigo.toUpperCase() : 'CONS',
+    ui_role_id: rol ?? 5,
+    acciones_backend: Array.isArray(actual.acciones) ? actual.acciones : [],
+    perfiles_disponibles: Array.isArray(actual.perfilesDisponibles) ? actual.perfilesDisponibles : [],
+    alcance: typeof actual.alcance === 'string' ? actual.alcance : 'uzdi',
+    sede: actual.sede ?? null,
+  }
+  return sesion
+}
+
 export const authService = {
   async login(login: string, password: string): Promise<LoginResponse> {
     const { data } = await api.post<unknown>(ENDPOINTS.auth.login, payloadLogin(login, password))
     const sesion = normalizarSesion(data, login)
-    // /auth/me es la fuente autoritativa del perfil y acciones de la sesión ya
-    // firmada. Se usa el JWT recibido sin persistirlo ni registrarlo en consola.
-    if (!USE_MOCK) {
-      const { data: me } = await api.get<unknown>(ENDPOINTS.auth.me, {
-        headers: { Authorization: `Bearer ${sesion.token}` },
-      })
-      const actual = comoObjeto(me)
-      const perfil = comoObjeto(actual.perfil)
-      const usuario = sinSecretos(comoObjeto(actual.user))
-      const codigo = perfil.codigo ?? perfil.rol_codigo
-      const rol = idDeRol(codigo) ?? Number(sesion.user.ui_role_id ?? 5)
-      sesion.user = {
-        ...sesion.user,
-        ...usuario,
-        prfl_id: Number(perfil.id ?? sesion.user.prfl_id),
-        rol_codigo: typeof codigo === 'string' ? codigo.toUpperCase() : sesion.user.rol_codigo,
-        ui_role_id: rol,
-        acciones_backend: Array.isArray(actual.acciones) ? actual.acciones : [],
-      }
-    }
+    // Consultar perfil, sede y permisos del token recién emitido.
+    if (!USE_MOCK) return completarSesionDesdeBackend(sesion)
     return sesion
   },
 
@@ -162,6 +169,8 @@ export const authService = {
   /** Cambia solo a un perfil ya asignado y validado por el backend. */
   async cambiarPerfilActivo(prflId: number, login: string): Promise<LoginResponse> {
     const { data } = await api.post<unknown>('/auth/active-profile', { prfl_id: prflId })
-    return normalizarSesion(data, login)
+    // La respuesta del switch no incluye user ni perfilesDisponibles.
+    // Obtenerlos con el token nuevo antes de reemplazar la sesión local.
+    return completarSesionDesdeBackend(normalizarSesion(data, login))
   },
 }
