@@ -15,7 +15,14 @@ import { validarCedulaEC, validarEmail, validarTelefonoEC } from '../utils/valid
 // Los identificadores de perfil pueden cambiar con las migraciones.
 // No asignar roles por una lista de IDs codificada manualmente.
 const rolesDisponibles = ref<{ id: number; nombre: string }[]>([])
-const CODIGOS_ASIGNABLES = new Set(['ADM', 'CORD', 'LEGAL', 'TSOC', 'PSIC', 'EDUC'])
+const CODIGOS_OPERATIVOS = new Set(['CORD', 'LEGAL', 'TSOC', 'PSIC', 'EDUC', 'CONS'])
+const NOMBRES_ROLES: Record<string, string> = {
+  SADM: 'Superadministrador TICs', ADM: 'Administrador Dirección Nacional',
+  CORD: 'Líder UZDI', LEGAL: 'Jurídico', EDUC: 'Talleres', CONS: 'Consulta',
+}
+// El alta de usuarios no equivale a la facultad de otorgar perfiles técnicos.
+// Backend valida en definitiva todas las asignaciones.
+
 interface PerfilCatalogo {
   id: number
   codigo?: string
@@ -89,9 +96,16 @@ async function cargarPerfiles() {
   try {
     const { data } = await api.get<unknown>(ENDPOINTS.perfil)
     rolesDisponibles.value = listaDe<PerfilCatalogo>(data)
-      .filter((p) => p.estado !== false && p.activo !== false &&
-        CODIGOS_ASIGNABLES.has(String(p.codigo ?? '').toUpperCase()))
-      .map((p) => ({ id: p.id, nombre: `${p.nombre} (${String(p.codigo).toUpperCase()})` }))
+      .filter((p) => {
+        const codigo = String(p.codigo ?? '').toUpperCase()
+        const autorizado = String(user.value?.['rol_codigo'] ?? '').toUpperCase() === 'SADM'
+        return p.estado !== false && p.activo !== false &&
+          (CODIGOS_OPERATIVOS.has(codigo) || (autorizado && ['SADM', 'ADM'].includes(codigo)))
+      })
+      .map((p) => {
+        const codigo = String(p.codigo ?? '').toUpperCase()
+        return { id: p.id, nombre: `${NOMBRES_ROLES[codigo] ?? p.nombre} (${codigo})` }
+      })
   } catch {
     rolesDisponibles.value = []
     toast.error('No fue posible consultar los perfiles disponibles en el backend.')
