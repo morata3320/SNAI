@@ -12,13 +12,14 @@ function fechaLocal(iso: string): Date | null {
 export function calcularEdadExacta(fechaNacimiento: string, referencia = new Date()): EdadExacta | null {
   const nacimiento = fechaLocal(fechaNacimiento)
   if (!nacimiento || nacimiento > referencia) return null
+  const nacimientoValido = nacimiento
   const hoy = new Date(referencia.getFullYear(), referencia.getMonth(), referencia.getDate())
   // Calcula aniversarios por calendario, evitando días negativos al cruzar
   // meses cortos (p. ej. un nacimiento el 31 de enero y referencia el 1 de marzo).
   function sumarMeses(mesesTotales: number): Date {
-    const base = new Date(nacimiento.getFullYear(), nacimiento.getMonth() + mesesTotales, 1)
+    const base = new Date(nacimientoValido.getFullYear(), nacimientoValido.getMonth() + mesesTotales, 1)
     const ultimoDia = new Date(base.getFullYear(), base.getMonth() + 1, 0).getDate()
-    return new Date(base.getFullYear(), base.getMonth(), Math.min(nacimiento.getDate(), ultimoDia))
+    return new Date(base.getFullYear(), base.getMonth(), Math.min(nacimientoValido.getDate(), ultimoDia))
   }
   let anios = hoy.getFullYear() - nacimiento.getFullYear()
   if (sumarMeses(anios * 12) > hoy) anios--
