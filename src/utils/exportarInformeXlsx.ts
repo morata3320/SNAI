@@ -17,7 +17,7 @@ export interface InformeXlsx {
   periodo: string
   desde: string
   hasta: string
-  indicadores: { indicador: string; valor: number }[]
+  indicadores: { indicador: string; valor: number | string }[]
   expedientes: FilaInforme[]
 }
 
