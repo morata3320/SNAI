@@ -7,6 +7,7 @@ import { catalogoService, type UzdiItem } from '../services/catalogo.service'
 import { validarEmail, validarTelefonoEC } from '../utils/validators'
 import api from '../services/api'
 import { ENDPOINTS } from '../services/backend-contract'
+import { authService } from '../services/auth.service'
 
 const { user, token, setSession } = useAuth()
 const u = computed(() => (user.value ?? {}) as Record<string, unknown>)
@@ -18,6 +19,8 @@ const profileSuccess = ref(false)
 const profileError = ref('')
 const savingPassword = ref(false)
 const passwordSuccess = ref(false)
+const cambiandoPerfil = ref(false)
+const perfilError = ref('')
 
 const profileForm = ref({ nombres: '', apellidos: '', correo: '', telefono: '' })
 const passwordForm = ref({ actual: '', nueva: '', confirmar: '' })
@@ -31,6 +34,12 @@ const roles = computed(() => {
   const lista = u.value.roles as { nombre?: string }[] | undefined
   return lista?.map(r => r.nombre).filter(Boolean).join(', ') || String(u.value.rol_codigo ?? 'Sin rol asignado')
 })
+
+const perfilesDisponibles = computed(() => {
+  const raw = u.value.perfiles_disponibles
+  return Array.isArray(raw) ? raw.filter((p): p is Record<string, unknown> => !!p && typeof p === 'object') : []
+})
+const perfilActivo = computed(() => Number(u.value.prfl_id ?? 0))
 
 const uzdi = computed(() => {
   const id = Number(u.value.uzdi_id ?? 0)
@@ -109,6 +118,22 @@ async function savePassword() {
     passwordErrors.value.actual = msg ?? 'Error al cambiar la contraseña'
   } finally {
     savingPassword.value = false
+  }
+}
+
+async function cambiarPerfil(evento: Event) {
+  const prflId = Number((evento.target as HTMLSelectElement).value)
+  if (!Number.isInteger(prflId) || prflId <= 0 || prflId === perfilActivo.value) return
+  cambiandoPerfil.value = true
+  perfilError.value = ''
+  try {
+    const sesion = await authService.cambiarPerfilActivo(prflId, String(u.value.login ?? ''))
+    setSession(sesion.token, sesion.user)
+    window.location.reload()
+  } catch {
+    perfilError.value = 'No se pudo cambiar al perfil seleccionado. El backend mantuvo la sesión actual.'
+  } finally {
+    cambiandoPerfil.value = false
   }
 }
 </script>
@@ -210,6 +235,17 @@ async function savePassword() {
             </button>
           </div>
         </form>
+      </div>
+
+      <div v-if="perfilesDisponibles.length > 1" class="card">
+        <div class="perfil-card-hd"><h2 class="perfil-card-title"><ShieldCheck :size="15" /> Perfil activo</h2></div>
+        <p class="card-sub">El cambio usa un perfil ya autorizado por el backend; no combina permisos.</p>
+        <select class="f-ctl" :value="perfilActivo" :disabled="cambiandoPerfil" @change="cambiarPerfil">
+          <option v-for="perfil in perfilesDisponibles" :key="String(perfil.prfl_id ?? perfil.id)" :value="Number(perfil.prfl_id ?? perfil.id)">
+            {{ perfil.codigo ?? perfil.rol_codigo ?? perfil.nombre ?? `Perfil #${perfil.prfl_id ?? perfil.id}` }}
+          </option>
+        </select>
+        <p v-if="perfilError" class="f-err" role="alert">{{ perfilError }}</p>
       </div>
 
       <!-- Cambiar contraseña -->
