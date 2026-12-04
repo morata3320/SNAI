@@ -32,8 +32,8 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { id: 'adolescentes', to: '/app/adolescentes', label: 'Adolescentes', icon: 'users' },
       { id: 'representantes', to: '/app/representantes', label: 'Representantes', icon: 'user' },
-      { id: 'contexto-familiar', to: '/app/contexto-familiar', label: 'Contexto familiar', icon: 'heart' },
-      { id: 'alertas-salud', to: '/app/alertas-salud', label: 'Alertas de salud', icon: 'heart' },
+      { id: 'contexto-familiar', to: '/app/contexto-familiar', label: 'Vínculo familiar', icon: 'heart' },
+      { id: 'alertas-salud', to: '/app/alertas-salud', label: 'Salud en general', icon: 'heart' },
       { id: 'fichas', to: '/app/fichas', label: 'Fichas psicológicas', icon: 'clipboard' },
       { id: 'educacion', to: '/app/educacion', label: 'Información educativa', icon: 'book' },
       { id: 'talleres', to: '/app/talleres', label: 'Talleres', icon: 'calendar' },
