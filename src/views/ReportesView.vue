@@ -8,7 +8,7 @@ import { expedienteService } from '../services/expediente.service'
 import { roleKey, type RoleKey } from '../router/access'
 import api from '../services/api'
 import { descargarInformeXlsx, type FilaInforme } from '../utils/exportarInformeXlsx'
-import { ENDPOINTS } from '../services/backend-contract'
+import { ENDPOINTS, USE_MOCK } from '../services/backend-contract'
 import { listaDe } from '../services/response'
 
 const { uzdis, cargarCatalogos } = useCatalogos()
@@ -60,8 +60,10 @@ const generated    = ref(false)
 const errorCarga   = ref('')
 
 const rol = computed(() => roleKey((user.value?.['ui_role_id'] as number | undefined) ?? null))
-// El backend permite acceso administrativo transversal tanto a ADM como a superadmin.
-const esAccesoGlobal = computed(() => rol.value === 'superadmin' || rol.value === 'admin')
+// Un alcance técnico SADM no equivale automáticamente a lectura nacional.
+const esAccesoGlobal = computed(() => USE_MOCK
+  ? (rol.value === 'superadmin' || rol.value === 'admin')
+  : String(user.value?.['alcance'] ?? '') === 'nacional')
 const uzdiUsuarioId = computed(() => (user.value?.['uzdi_id'] as number | undefined) ?? null)
 
 const REPORTES_POR_ROL: Record<RoleKey, string[]> = {
