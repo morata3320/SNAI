@@ -15,7 +15,7 @@ const ROLES = [
   { id: 3, nombre: 'Jurídico (LEGAL)' },
   { id: 4, nombre: 'Trabajador Social (TSOC)' },
   { id: 5, nombre: 'Psicólogo (PSIC)' },
-  { id: 6, nombre: 'Educador (EDUC)' },
+  { id: 6, nombre: 'Talleres (EDUC)' },
 ]
 
 const TIPOS_PERSONA = [

@@ -41,7 +41,7 @@ const displayInitials = computed(() => {
   return parts.slice(0, 2).map(p => p[0]).join('').toUpperCase() || 'US'
 })
 
-const displayRole = computed(() => ROLE_LABEL[tppr.value] ?? 'Usuario')
+const displayRole = computed(() => ROLE_LABEL[Number(user.value?.['ui_role_id'] ?? tppr.value)] ?? 'Consulta')
 
 const uzdiName = computed(() => {
   const uid = user.value?.['uzdi_id'] as number | undefined

@@ -102,8 +102,9 @@ function normalizarSesion(raw: unknown, login: string): LoginResponse {
     login: merged.login ?? merged.username ?? login,
     nombres: merged.nombres ?? merged.nombre ?? login,
     apellidos: merged.apellidos ?? merged.apellido ?? '',
-    // Perfil 5: acceso mínimo si el backend no ha enviado ningún rol.
-    tppr_id: roleId ?? 5,
+    // `tppr_id` es tipo de persona, no un rol. La interfaz conserva el rol
+    // autorizado aparte para no convertir tipos institucionales en privilegios.
+    ui_role_id: roleId ?? 5,
     acciones_backend: Array.isArray(payload.acciones) ? payload.acciones : [],
     perfiles_disponibles: Array.isArray(payload.perfilesDisponibles) ? payload.perfilesDisponibles : [],
   }
@@ -139,13 +140,13 @@ export const authService = {
       const perfil = comoObjeto(actual.perfil)
       const usuario = sinSecretos(comoObjeto(actual.user))
       const codigo = perfil.codigo ?? perfil.rol_codigo
-      const rol = idDeRol(codigo) ?? sesion.user.tppr_id
+      const rol = idDeRol(codigo) ?? Number(sesion.user.ui_role_id ?? 5)
       sesion.user = {
         ...sesion.user,
         ...usuario,
         prfl_id: Number(perfil.id ?? sesion.user.prfl_id),
         rol_codigo: typeof codigo === 'string' ? codigo.toUpperCase() : sesion.user.rol_codigo,
-        tppr_id: rol,
+        ui_role_id: rol,
         acciones_backend: Array.isArray(actual.acciones) ? actual.acciones : [],
       }
     }
@@ -156,5 +157,11 @@ export const authService = {
     await api.post(ENDPOINTS.auth.logout, {}, {
       headers: { Authorization: `Bearer ${token}` },
     })
+  },
+
+  /** Cambia solo a un perfil ya asignado y validado por el backend. */
+  async cambiarPerfilActivo(prflId: number, login: string): Promise<LoginResponse> {
+    const { data } = await api.post<unknown>('/auth/active-profile', { prfl_id: prflId })
+    return normalizarSesion(data, login)
   },
 }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
-import { Ban, FilePlus2, Pencil } from '@lucide/vue'
+import { Ban, Eye, FilePlus2, Pencil } from '@lucide/vue'
 import DataTable from '../ui/DataTable.vue'
 import FormField from '../ui/FormField.vue'
 import ModalForm from '../ui/ModalForm.vue'
@@ -47,11 +47,13 @@ const {
 })
 
 const errores = reactive<Record<string, string>>({})
+const registroVista = ref<Registro | null>(null)
 
 const puedeCrear = computed(() => puede(props.def.id, 'create'))
 const puedeEditar = computed(() => puede(props.def.id, 'edit'))
 const puedeBaja = computed(() => puede(props.def.id, 'deactivate'))
-const conAcciones = computed(() => puedeEditar.value || puedeBaja.value)
+const puedeVer = computed(() => puede(props.def.id, 'view'))
+const conAcciones = computed(() => puedeVer.value || puedeEditar.value || puedeBaja.value)
 
 const columnas = computed(() => {
   const base = props.def.columns.map((col) => ({
@@ -185,6 +187,16 @@ async function guardarFormulario(): Promise<void> {
       <td v-if="conAcciones" class="td-actions">
         <div class="row">
           <button
+            v-if="puedeVer"
+            class="ico-btn"
+            type="button"
+            :title="`Ver ${def.singular}`"
+            :aria-label="`Ver ${def.singular}`"
+            @click="registroVista = row"
+          >
+            <Eye :size="16" />
+          </button>
+          <button
             v-if="puedeEditar"
             class="ico-btn"
             type="button"
@@ -297,6 +309,21 @@ async function guardarFormulario(): Promise<void> {
     </div>
   </ModalForm>
 
+  <ModalForm
+    :show="!!registroVista"
+    :title="`Detalle de ${def.singular}`"
+    :eyebrow="def.title"
+    size="lg"
+    :show-save="false"
+    @close="registroVista = null"
+  >
+    <dl v-if="registroVista" class="detalle">
+      <template v-for="col in def.columns" :key="col.key">
+        <dt>{{ col.label }}</dt><dd>{{ col.value(registroVista) || '—' }}</dd>
+      </template>
+    </dl>
+  </ModalForm>
+
   <ConfirmModal
     :show="modal === 'delete'"
     :title="def.bajaLabel ?? 'Desactivar registro'"
@@ -320,6 +347,7 @@ async function guardarFormulario(): Promise<void> {
   font-size: 13px;
   line-height: 1.5;
 }
+.detalle{display:grid;grid-template-columns:minmax(130px,.35fr) 1fr;gap:10px 16px;margin:0}.detalle dt{font-weight:600;color:var(--color-text-secondary)}.detalle dd{margin:0;color:var(--color-text-primary)}
 .check-line {
   display: flex;
   align-items: center;

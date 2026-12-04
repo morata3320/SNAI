@@ -7,6 +7,8 @@ import { usePermisos } from '../composables/usePermisos'
 import { useToast } from '../composables/useToast'
 import { validarCedulaEC, fechaNoFutura } from '../utils/validators'
 import { UserPlus, Pencil, Ban, Eye, Save, X } from '@lucide/vue'
+import EdadRangoFilter from '../components/ui/EdadRangoFilter.vue'
+import AdolescenteAutocomplete from '../components/ui/AdolescenteAutocomplete.vue'
 
 type ModalMode = 'new' | 'edit' | 'deactivate' | null
 
@@ -15,6 +17,9 @@ const modal = ref<ModalMode>(null)
 const selectedId = ref<number>(0)
 const search = ref('')
 const filterNacionalidad = ref('Todas')
+// El rango 12–17 es referencial; no se aplica por defecto para ocultar
+// registros históricos autorizados de otras edades.
+const filtroEdad = ref({ exacta: null as number | null, minima: null as number | null, maxima: null as number | null })
 const page = ref(1)
 const PAGE_SIZE = 8
 const cargando = ref(false)
@@ -51,9 +56,18 @@ const filtered = computed(() => {
   return rows.value.filter(r => {
     const matchSearch = !q || r.nombre.toLowerCase().includes(q) || r.ced.includes(q)
     const matchNac = filterNacionalidad.value === 'Todas' || r.nacionalidad === filterNacionalidad.value
-    return matchSearch && matchNac
+    const matchEdad = filtroEdad.value.exacta === null || r.edad === filtroEdad.value.exacta
+    const matchMin = filtroEdad.value.minima === null || r.edad >= filtroEdad.value.minima
+    const matchMax = filtroEdad.value.maxima === null || r.edad <= filtroEdad.value.maxima
+    return matchSearch && matchNac && matchEdad && matchMin && matchMax
   })
 })
+const conteoEdades = computed(() => {
+  const conteo = new Map<number, number>()
+  rows.value.forEach(a => conteo.set(a.edad, (conteo.get(a.edad) ?? 0) + 1))
+  return [...conteo.entries()].sort(([a], [b]) => a - b)
+})
+function seleccionarDesdeBuscador(item: { id: number }) { const destino = rows.value.find(r => r.id === item.id); if (destino) { search.value = destino.nombre; page.value = 1; toast.info(`Seleccionado: ${destino.nombre}.`) } }
 const totalPages = computed(() => Math.max(1, Math.ceil(filtered.value.length / PAGE_SIZE)))
 const paged = computed(() => filtered.value.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE))
 
@@ -196,11 +210,19 @@ const selectedRow = () => rows.value.find(a => a.id === selectedId.value)
       <option value="Todas">Nacionalidad: Todas</option>
       <option v-for="n in nacionalidades" :key="n.id" :value="n.nombre">{{ n.nombre }}</option>
     </select>
+    <EdadRangoFilter v-model="filtroEdad" @change="onFilterChange" />
     <div class="spacer" />
     <button v-if="puedeCrear" class="btn btn-primary" type="button" @click="openNew">
       <UserPlus :size="17" />
       Nuevo adolescente
     </button>
+  </div>
+  <div class="selector-card">
+    <AdolescenteAutocomplete :registros="rows.map(a => ({ id: a.id, nombre: a.nombre, ced: a.ced, detalle: a.canton }))" @seleccionar="seleccionarDesdeBuscador" />
+    <p>Buscador inteligente: filtra únicamente los registros ya autorizados y cargados para esta sesión.</p>
+  </div>
+  <div class="edad-resumen" aria-label="Distribución por edad">
+    <span v-for="([edad, cantidad]) in conteoEdades" :key="edad" class="pill">{{ edad }} años: {{ cantidad }}</span>
   </div>
 
   <!-- Tabla -->
@@ -440,4 +462,5 @@ const selectedRow = () => rows.value.find(a => a.id === selectedId.value)
   cursor: pointer; padding-top: 18px;
 }
 .chk input { width: 16px; height: 16px; cursor: pointer; }
+.selector-card{margin:0 0 12px;padding:12px;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface)}.selector-card p{margin:7px 0 0;font-size:12px;color:var(--color-text-muted)}.edad-resumen{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 </style>

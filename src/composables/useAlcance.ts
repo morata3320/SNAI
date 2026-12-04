@@ -1,6 +1,7 @@
 import { computed } from 'vue'
 import { useAuth } from './useAuth'
 import { useCatalogos } from './useCatalogos'
+import { USE_MOCK } from '../services/backend-contract'
 
 interface ConUzdi {
   uzdi_id?: number | null
@@ -14,7 +15,11 @@ export function useAlcance() {
   const { user } = useAuth()
   const { uzdis } = useCatalogos()
 
-  const tppr = computed(() => (user.value?.['tppr_id'] as number) ?? 5)
+  const tppr = computed(() => {
+    const rol = Number(user.value?.['ui_role_id'])
+    if (Number.isInteger(rol) && rol > 0) return rol
+    return USE_MOCK ? Number(user.value?.['tppr_id'] ?? 5) : 5
+  })
   const uzdiId = computed<number | null>(() => {
     const id = user.value?.['uzdi_id']
     return typeof id === 'number' ? id : null
