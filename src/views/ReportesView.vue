@@ -59,7 +59,7 @@ const loadingData  = ref(true)
 const generated    = ref(false)
 const errorCarga   = ref('')
 
-const rol = computed(() => roleKey((user.value?.['tppr_id'] as number | undefined) ?? null))
+const rol = computed(() => roleKey((user.value?.['ui_role_id'] as number | undefined) ?? null))
 // El backend permite acceso administrativo transversal tanto a ADM como a superadmin.
 const esAccesoGlobal = computed(() => rol.value === 'superadmin' || rol.value === 'admin')
 const uzdiUsuarioId = computed(() => (user.value?.['uzdi_id'] as number | undefined) ?? null)
@@ -68,10 +68,12 @@ const REPORTES_POR_ROL: Record<RoleKey, string[]> = {
   superadmin: [
     'Estadístico general', 'Adolescentes activos', 'Medidas socioeducativas',
     'Expedientes', 'Expedientes por UZDI', 'Revisiones y seguimiento',
+    'Infracciones',
   ],
   admin: [
     'Estadístico general', 'Adolescentes activos', 'Medidas socioeducativas',
     'Expedientes', 'Expedientes por UZDI', 'Revisiones y seguimiento',
+    'Infracciones',
   ],
   coordinador: [
     'Estadístico general', 'Adolescentes activos', 'Medidas socioeducativas',
@@ -81,7 +83,7 @@ const REPORTES_POR_ROL: Record<RoleKey, string[]> = {
   tsocial: ['Estadístico general', 'Adolescentes activos', 'Familias y representantes', 'Expedientes'],
   psicologo: ['Participación en talleres'],
   educador: ['Participación en talleres', 'Adolescentes activos'],
-  juridico: ['Expedientes', 'Expedientes por UZDI', 'Medidas socioeducativas', 'Revisiones y seguimiento'],
+  juridico: ['Expedientes', 'Expedientes por UZDI', 'Medidas socioeducativas', 'Revisiones y seguimiento', 'Infracciones'],
   usuario: [],
 }
 
@@ -421,6 +423,33 @@ const reporteData = computed(() => {
         { color: 'slate', num: String(enProceso),    label: 'En proceso'           },
       ],
       filas: filas.length ? filas : [{ indicador: 'Sin expedientes en el rango', valor: 0 }],
+    }
+  }
+
+  if (tipo === 'Infracciones') {
+    const agrupado = new Map<string, { expedientes: number; adolescentes: Set<number> }>()
+    for (const expediente of expes) {
+      const infraccion = expediente.infraccion || 'Sin infracción registrada'
+      const actual = agrupado.get(infraccion) ?? { expedientes: 0, adolescentes: new Set<number>() }
+      actual.expedientes++
+      const adolescenteId = Number(expediente._raw.adlc_id)
+      if (Number.isInteger(adolescenteId) && adolescenteId > 0) actual.adolescentes.add(adolescenteId)
+      agrupado.set(infraccion, actual)
+    }
+    const filas = [...agrupado.entries()].sort(([, a], [, b]) => b.expedientes - a.expedientes)
+      .flatMap(([infraccion, valores]) => [
+        { indicador: `${infraccion} — expedientes`, valor: valores.expedientes },
+        { indicador: `${infraccion} — adolescentes únicos`, valor: valores.adolescentes.size },
+        { indicador: `${infraccion} — porcentaje de expedientes`, valor: expes.length ? `${((valores.expedientes / expes.length) * 100).toFixed(1)}%` : '0.0%' },
+      ])
+    return {
+      stats: [
+        { color: 'blue', num: String(expes.length), label: 'Expedientes analizados' },
+        { color: 'green', num: String(new Set(expes.map(e => e._raw.adlc_id).filter(Boolean)).size), label: 'Adolescentes únicos' },
+        { color: 'amber', num: String(agrupado.size), label: 'Infracciones distintas' },
+        { color: 'slate', num: String(conAlerta), label: 'Expedientes con alerta' },
+      ],
+      filas: filas.length ? filas : [{ indicador: 'Sin expedientes para los filtros aplicados', valor: 0 }],
     }
   }
 
