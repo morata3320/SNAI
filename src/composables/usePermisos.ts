@@ -40,7 +40,6 @@ function guardarSnapshot(snapshot: Snapshot): void {
 const snapshot = ref<Snapshot | null>(leerSnapshot())
 const cargando = ref(false)
 const error = ref<string | null>(null)
-const ACCIONES_VALIDAS = new Set<Action>(['view', 'create', 'edit', 'deactivate'])
 
 
 // Acciones efectivas de seguridad.prms devueltas por GET /auth/me.
@@ -91,23 +90,6 @@ function permisosDelBackend(value: unknown): RolePermissions | null {
     if (permitidas.size) resultado[modulo] = [...permitidas]
   }
   return resultado
-}
-
-function permisosDeSesion(value: unknown): RolePermissions | null {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
-  const resultado: RolePermissions = {}
-  let reconocidos = 0
-  for (const [module, actions] of Object.entries(value as Record<string, unknown>)) {
-    if (!Array.isArray(actions)) continue
-    const validas = actions.filter((action): action is Action =>
-      typeof action === 'string' && ACCIONES_VALIDAS.has(action as Action),
-    )
-    if (validas.length) {
-      resultado[module as ModuleId] = validas
-      reconocidos++
-    }
-  }
-  return reconocidos ? resultado : null
 }
 
 /** Permisos vigentes para el guard: snapshot de la sesión o matriz por defecto. */
