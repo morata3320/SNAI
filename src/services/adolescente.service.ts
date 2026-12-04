@@ -1,6 +1,7 @@
 import api from './api'
 import { listaDe } from './response'
 import { ENDPOINTS } from './backend-contract'
+import { edadCumplida } from '../utils/edad'
 
 export interface CatalogoRef {
   id: number
@@ -60,16 +61,6 @@ function formatDate(iso?: string | null): string {
   return `${d}/${m}/${y}`
 }
 
-function calcularEdad(fechaNac?: string): number {
-  if (!fechaNac) return 0
-  const hoy = new Date()
-  const nac = new Date(fechaNac)
-  let edad = hoy.getFullYear() - nac.getFullYear()
-  if (hoy.getMonth() < nac.getMonth() ||
-    (hoy.getMonth() === nac.getMonth() && hoy.getDate() < nac.getDate())) edad--
-  return edad
-}
-
 export const adolescenteService = {
   async getAll() {
     const { data } = await api.get<AdolescenteDto[]>(ENDPOINTS.adolescente)
@@ -77,7 +68,7 @@ export const adolescenteService = {
       id: a.id!,
       nombre: `${a.nombre} ${a.apellido}`,
       ced: a.cedula,
-      edad: calcularEdad(a.fecha_nac),
+      edad: edadCumplida(a.fecha_nac),
       nacionalidad: a.nacionalidad?.nombre ?? '—',
       canton: a.canton?.nombre ?? '—',
       ingreso: formatDate(a.fecha_ingr),
