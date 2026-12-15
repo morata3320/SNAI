@@ -51,7 +51,7 @@ export const reportesService = {
     const url = URL.createObjectURL(blob)
     const enlace = document.createElement('a')
     enlace.href = url
-    enlace.download = `reporte-snai-${new Date().toISOString().slice(0, 10)}.${FORMATO_ARCHIVO[formato].extension}`
+    enlace.download = `reporte-sistema-informatico-uzdi-${new Date().toISOString().slice(0, 10)}.${FORMATO_ARCHIVO[formato].extension}`
     document.body.appendChild(enlace)
     enlace.click()
     enlace.remove()

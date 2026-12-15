@@ -312,7 +312,7 @@ const revisionData = computed(() =>
     <section class="card datos-institucionales" aria-label="Información institucional disponible">
       <div class="card-head">
         <h2>Información institucional en Render</h2>
-        <p>Catálogos y unidades consultados directamente en la API UZDI/SNAI. No son registros de adolescentes ni expedientes.</p>
+        <p>Catálogos y unidades consultados directamente en la API del Sistema Informático para las UZDI. No son registros de adolescentes ni expedientes.</p>
       </div>
       <div class="card-body">
         <p v-if="cargandoCatalogos" role="status">Cargando información institucional…</p>

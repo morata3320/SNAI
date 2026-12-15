@@ -251,13 +251,12 @@ async function handleSubmit() {
             </svg>
           </div>
           <div class="lg-logo-text">
-            <b>UZDI</b>
-            <span>Gestión Integral</span>
+            <b>Sistema Informático para las UZDI</b>
           </div>
         </div>
 
         <div class="lg-brand-mid">
-          <h1 class="lg-brand-heading">Sistema de Gestión Integral UZDI</h1>
+          <h1 class="lg-brand-heading">Sistema Informático para las UZDI</h1>
           <p class="lg-brand-sub">
             Plataforma unificada para la administración, seguimiento y control de los procesos de desarrollo institucional a nivel nacional.
           </p>
@@ -271,7 +270,7 @@ async function handleSubmit() {
           </div>
         </div>
 
-        <p class="lg-brand-foot">© 2026 UZDI · Todos los derechos reservados</p>
+        <p class="lg-brand-foot">© 2026 Sistema Informático para las UZDI · Todos los derechos reservados</p>
       </div>
     </aside>
 
@@ -294,8 +293,7 @@ async function handleSubmit() {
               </svg>
             </div>
             <div class="lg-logo-text lg-logo-text--dark">
-              <b>UZDI</b>
-              <span>Gestión Integral</span>
+              <b>Sistema Informático para las UZDI</b>
             </div>
           </div>
         </div>
@@ -599,11 +597,13 @@ async function handleSubmit() {
 .lg-logo-text b {
   display: block;
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--txt-1);
   letter-spacing: -0.01em;
-  line-height: 1;
+  line-height: 1.25;
+  max-width: 250px;
+  overflow-wrap: anywhere;
 }
 .lg-logo-text span {
   display: block;

@@ -696,7 +696,7 @@ const fechaRangoLabel = computed(() => {
   <Teleport to="body">
     <section v-if="generated" id="uzdi-informe-impresion" class="uzdi-informe-impresion">
       <div class="informe-cabecera">
-        <div class="informe-entidad">SERVICIO NACIONAL DE ATENCIÓN INTEGRAL — UZDI / SNAI</div>
+        <div class="informe-entidad">Sistema Informático para las UZDI · SNAI</div>
         <h1>{{ form.tipo }}</h1>
         <p>Informe de análisis estadístico y seguimiento institucional</p>
       </div>
@@ -706,7 +706,7 @@ const fechaRangoLabel = computed(() => {
         <div><b>Desde:</b> {{ form.fechaDesde }}</div>
         <div><b>Hasta:</b> {{ form.fechaHasta }}</div>
         <div><b>Fecha de emisión:</b> {{ new Date().toLocaleString('es-EC') }}</div>
-        <div><b>Origen:</b> API real UZDI/SNAI</div>
+        <div><b>Origen:</b> API del Sistema Informático para las UZDI</div>
       </div>
       <h2>1. Resumen de indicadores</h2>
       <table class="informe-tabla">
@@ -739,7 +739,7 @@ const fechaRangoLabel = computed(() => {
         autenticadas de la API. El rango temporal afecta a los ingresos y al inicio de medidas;
         los expedientes se seleccionan por sede UZDI. No se incluyen datos simulados por el navegador.
       </p>
-      <footer class="informe-pie">UZDI / SNAI · Informe generado por el sistema · {{ new Date().toLocaleDateString('es-EC') }}</footer>
+      <footer class="informe-pie">Sistema Informático para las UZDI · Informe generado por el sistema · {{ new Date().toLocaleDateString('es-EC') }}</footer>
     </section>
   </Teleport>
 </template>

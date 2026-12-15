@@ -1,6 +1,6 @@
-# UZDI_FRONT — Frontend Vue 3
+# Sistema Informático para las UZDI — Frontend Vue 3
 
-Aplicación frontend del Sistema de Gestión Integral UZDI. Construida con Vue 3, TypeScript y Vite.
+Aplicación frontend del Sistema Informático para las UZDI. Construida con Vue 3, TypeScript y Vite.
 
 Repositorio integrado: [morata3320/SNAI](https://github.com/morata3320/SNAI).
 
