@@ -236,7 +236,7 @@ async function handleReset(row: UsuarioRow) {
       <div class="hero-content">
         <p class="hero-eyebrow">Configuración</p>
         <h1 class="hero-title">Usuarios</h1>
-        <p class="hero-desc">Gestión de cuentas y accesos al sistema UZDI.</p>
+        <p class="hero-desc">Gestión de cuentas y accesos al Sistema Informático para las UZDI.</p>
       </div>
       <div class="hero-actions">
         <button v-if="puedeCrear" class="btn btn-primary" type="button" @click="openNew">
