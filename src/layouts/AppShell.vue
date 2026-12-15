@@ -164,7 +164,7 @@ const crumbLabel = (path: string): string => moduleLabel(path)
               <path d="m8.6 12.4 2.4 2.4 4.6-4.9" stroke="#1e3a8a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
             </svg>
           </div>
-          <div class="sb-logo-text"><b>UZDI</b><span>Gestión Integral</span></div>
+          <div class="sb-logo-text"><b>Sistema Informático para las UZDI</b></div>
         </div>
 
         <nav class="sb-nav">

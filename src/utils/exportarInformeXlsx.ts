@@ -167,20 +167,20 @@ const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
 
 export function descargarInformeXlsx(informe: InformeXlsx): void {
   const resumen: (string | number | null)[][] = [
-    ['SERVICIO NACIONAL DE ATENCIÓN INTEGRAL — UZDI/SNAI'],
+    ['Sistema Informático para las UZDI'],
     ['Informe', informe.titulo],
     ['Zona / UZDI', informe.zona],
     ['Período', informe.periodo],
     ['Fecha desde', informe.desde],
     ['Fecha hasta', informe.hasta],
     ['Generado', new Date().toLocaleString('es-EC')],
-    ['Fuente', 'Consultas autenticadas a la API UZDI/SNAI'],
+    ['Fuente', 'Consultas autenticadas a la API del Sistema Informático para las UZDI'],
     [],
     ['Indicador', 'Cantidad'],
     ...informe.indicadores.map((fila) => [fila.indicador, fila.valor]),
   ]
   const expedientes: (string | number | null)[][] = [
-    ['DETALLE OPERATIVO DE EXPEDIENTES — UZDI/SNAI'],
+    ['DETALLE OPERATIVO DE EXPEDIENTES — Sistema Informático para las UZDI'],
     ['N.º causa', 'Estado procesal', 'UZDI', 'Infracción', 'Medidas socioeducativas', 'Cumplimiento'],
     ...informe.expedientes.map((e) => [
       e.numeroCausa, e.estado, e.uzdi, e.infraccion, e.medidas, e.cumplimiento,
@@ -223,7 +223,7 @@ export function descargarInformeXlsx(informe: InformeXlsx): void {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = 'informe-uzdi-snai-' + new Date().toISOString().slice(0, 10) + '.xlsx'
+  a.download = 'informe-sistema-informatico-uzdi-' + new Date().toISOString().slice(0, 10) + '.xlsx'
   document.body.appendChild(a)
   a.click()
   a.remove()

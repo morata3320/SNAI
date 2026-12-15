@@ -135,7 +135,7 @@ async function generar(): Promise<void> {
       filas: [
         `Tipo: ${form.tipo}`,
         `Periodo analizado: ${periodoTexto.value}`,
-        'Generado desde el Sistema UZDI con los registros accesibles al perfil del usuario.',
+        'Generado desde el Sistema Informático para las UZDI con los registros accesibles al perfil del usuario.',
       ],
     })
 
